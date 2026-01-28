@@ -1,37 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/constants/colors.dart';
-import '../../../../core/constants/strings.dart';
+import 'package:genericos_app/core/constants/colors.dart';
+import 'package:genericos_app/features/reserve/providers/gamification_provider.dart';
+import 'package:genericos_app/features/reserve/domain/entities/gamification.dart';
 
-/// Pantalla principal de la app
-/// Punto de entrada para el User Flow 1
+/// Pantalla principal rediseñada para móvil
+/// Con secciones claras y acceso rápido a funcionalidades
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final gamification = ref.watch(gamificationProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
-            // Header con logo y tagline
+            // Header con saludo y perfil
             SliverToBoxAdapter(
-              child: _buildHeader(context),
+              child: _buildHeader(context, gamification),
             ),
-            // Acciones principales
+            // Barra de búsqueda rápida
             SliverToBoxAdapter(
-              child: _buildMainActions(context),
+              child: _buildSearchBar(context),
             ),
-            // Información educativa
+            // Acciones rápidas (Quick Actions)
             SliverToBoxAdapter(
-              child: _buildEducationalSection(context),
+              child: _buildQuickActions(context),
             ),
-            // Footer
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: _buildFooter(context),
+            // Sección: Reservas activas (si hay)
+            SliverToBoxAdapter(
+              child: _buildActiveReservations(context),
+            ),
+            // Sección: Tips y educación
+            SliverToBoxAdapter(
+              child: _buildTipsSection(context),
+            ),
+            // Sección: Estadísticas rápidas
+            SliverToBoxAdapter(
+              child: _buildStatsSection(context, gamification),
+            ),
+            // Espaciado final para el bottom nav
+            const SliverToBoxAdapter(
+              child: SizedBox(height: 100),
             ),
           ],
         ),
@@ -39,200 +53,68 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Logo / Título
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  gradient: AppColors.primaryGradient,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.medication_outlined,
-                  color: Colors.white,
-                  size: 28,
-                ),
-              ),
-              const SizedBox(width: 16),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppStrings.appName,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  Text(
-                    'Tu salud, tu decisión inteligente',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 32),
-          // Mensaje principal
-          const Text(
-            '¿Tienes una receta?\nEncuentra el genérico equivalente',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-              height: 1.2,
-              letterSpacing: -0.5,
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Escanea tu receta y te mostraremos opciones de medicamentos genéricos bioequivalentes con precios más accesibles.',
-            style: TextStyle(
-              fontSize: 16,
-              color: AppColors.textSecondary,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMainActions(BuildContext context) {
+  Widget _buildHeader(BuildContext context, GamificationProfile gamification) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      child: Row(
         children: [
-          // Botón principal - Escanear
-          _ActionCard(
-            icon: Icons.camera_alt_outlined,
-            iconBackground: AppColors.primaryGradient,
-            title: AppStrings.homeScanButton,
-            subtitle: 'Captura tu receta y encuentra genéricos',
-            onTap: () => _navigateToScan(context),
-          ),
-          const SizedBox(height: 16),
-          // Botón secundario - Manual
-          _ActionCard(
-            icon: Icons.search,
-            iconBackground: const LinearGradient(
-              colors: [AppColors.textSecondary, AppColors.textMuted],
-            ),
-            title: AppStrings.homeManualButton,
-            subtitle: 'Ingresa el nombre del medicamento',
-            onTap: () => _navigateToManualSearch(context),
-            isSecondary: true,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEducationalSection(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '¿Por qué elegir genéricos?',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 16),
-          // Cards informativas
-          Row(
-            children: [
-              Expanded(
-                child: _InfoCard(
-                  icon: Icons.savings_outlined,
-                  color: AppColors.success,
-                  title: 'Ahorra hasta',
-                  value: '70%',
-                  subtitle: 'vs. marca',
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _InfoCard(
-                  icon: Icons.verified_outlined,
-                  color: AppColors.primary,
-                  title: 'Certificados',
-                  value: 'DIGEMID',
-                  subtitle: 'aprobados',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _InfoCard(
-                  icon: Icons.medication_outlined,
-                  color: AppColors.warning,
-                  title: 'Listado',
-                  value: '434',
-                  subtitle: 'obligatorios',
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _InfoCard(
-                  icon: Icons.science_outlined,
-                  color: AppColors.primary,
-                  title: 'Misma',
-                  value: 'Eficacia',
-                  subtitle: 'científica',
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFooter(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(12),
-              border:
-                  Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
-            ),
-            child: const Row(
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline, color: AppColors.primary, size: 20),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Basado en RM 220-2024-MINSA y datos de DIGEMID',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.primary,
+                Text(
+                  _getGreeting(),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Encuentra tu genérico',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+              ],
+            ),
+          ),
+          // Avatar con nivel
+          GestureDetector(
+            onTap: () => context.push('/profile'),
+            child: Stack(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    gradient: AppColors.primaryGradient,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(
+                      gamification.nivel.icono,
+                      style: const TextStyle(fontSize: 24),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.success,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.surface, width: 2),
+                    ),
+                    child: Text(
+                      '${gamification.puntosTotal}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -244,95 +126,34 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  void _navigateToScan(BuildContext context) {
-    context.push('/scan');
-  }
-
-  void _navigateToManualSearch(BuildContext context) {
-    // TODO: Implementar búsqueda manual
-    // Por ahora ir directo a cobertura para demo del User Flow 2
-    context.push('/coverage');
-  }
-}
-
-/// Card de acción principal
-class _ActionCard extends StatelessWidget {
-  final IconData icon;
-  final Gradient iconBackground;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final bool isSecondary;
-
-  const _ActionCard({
-    required this.icon,
-    required this.iconBackground,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.isSecondary = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: isSecondary ? AppColors.surfaceVariant : AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+  Widget _buildSearchBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      child: GestureDetector(
+        onTap: () => context.push('/search'),
         child: Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isSecondary
-                  ? AppColors.border
-                  : AppColors.primary.withValues(alpha: 0.2),
-              width: isSecondary ? 1 : 2,
-            ),
+            border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Row(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  gradient: iconBackground,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(icon, color: Colors.white, size: 28),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: isSecondary
-                            ? AppColors.textSecondary
-                            : AppColors.textPrimary,
-                      ),
+              Icon(Icons.search, color: AppColors.textMuted, size: 22),
+              const SizedBox(width: 12),
+              Text(
+                'Buscar medicamento o laboratorio...',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textMuted,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.arrow_forward_ios,
-                size: 18,
-                color: isSecondary ? AppColors.textMuted : AppColors.primary,
               ),
             ],
           ),
@@ -340,60 +161,372 @@ class _ActionCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildQuickActions(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Acciones rápidas',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _QuickActionCard(
+                  icon: Icons.qr_code_scanner,
+                  label: 'Escanear\nreceta',
+                  color: AppColors.primary,
+                  onTap: () => context.push('/scan'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _QuickActionCard(
+                  icon: Icons.local_pharmacy,
+                  label: 'Farmacias\ncercanas',
+                  color: AppColors.success,
+                  onTap: () => context.push('/pharmacies'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _QuickActionCard(
+                  icon: Icons.verified,
+                  label: 'Validar\ncompra',
+                  color: AppColors.warning,
+                  onTap: () => context.push('/validate'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActiveReservations(BuildContext context) {
+    // Por ahora mostramos un card promocional si no hay reservas
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColors.primary,
+              AppColors.primary.withValues(alpha: 0.8),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.savings,
+                color: Colors.white,
+                size: 28,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Ahorra hasta 70%',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Encuentra genéricos bioequivalentes certificados por DIGEMID',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.9),
+                        ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios,
+              color: Colors.white.withValues(alpha: 0.7),
+              size: 16,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTipsSection(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '¿Sabías que...?',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+              TextButton(
+                onPressed: () {},
+                child: const Text('Ver más'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 120,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: const [
+                _TipCard(
+                  emoji: '💊',
+                  title: 'Genéricos seguros',
+                  description:
+                      'Los genéricos tienen la misma eficacia que los de marca',
+                ),
+                SizedBox(width: 12),
+                _TipCard(
+                  emoji: '📋',
+                  title: '434 obligatorios',
+                  description:
+                      'Las farmacias deben tener 30% de estos genéricos',
+                ),
+                SizedBox(width: 12),
+                _TipCard(
+                  emoji: '🏥',
+                  title: 'RM 220-2024',
+                  description: 'Nueva regulación del MINSA protege tu derecho',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatsSection(
+      BuildContext context, GamificationProfile gamification) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Tu impacto',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.check_circle,
+                  value: '${gamification.validacionesRealizadas}',
+                  label: 'Validaciones',
+                  color: AppColors.success,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.flag,
+                  value: '${gamification.reportesEnviados}',
+                  label: 'Reportes',
+                  color: AppColors.warning,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StatCard(
+                  icon: Icons.people,
+                  value: '${gamification.impactoPersonas}',
+                  label: 'Impacto',
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Buenos días';
+    if (hour < 18) return 'Buenas tardes';
+    return 'Buenas noches';
+  }
 }
 
-/// Card informativa pequeña
-class _InfoCard extends StatelessWidget {
+/// Card de acción rápida
+class _QuickActionCard extends StatelessWidget {
   final IconData icon;
+  final String label;
   final Color color;
-  final String title;
-  final String value;
-  final String subtitle;
+  final VoidCallback onTap;
 
-  const _InfoCard({
+  const _QuickActionCard({
     required this.icon,
+    required this.label,
     required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: color, size: 24),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                    height: 1.2,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Card de tip/educación
+class _TipCard extends StatelessWidget {
+  final String emoji;
+  final String title;
+  final String description;
+
+  const _TipCard({
+    required this.emoji,
     required this.title,
-    required this.value,
-    required this.subtitle,
+    required this.description,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: 200,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 12),
+          Text(emoji, style: const TextStyle(fontSize: 24)),
+          const SizedBox(height: 8),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textMuted,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+          const SizedBox(height: 4),
+          Expanded(
+            child: Text(
+              description,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(height: 2),
+        ],
+      ),
+    );
+  }
+}
+
+/// Card de estadística
+class _StatCard extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final String label;
+  final Color color;
+
+  const _StatCard({
+    required this.icon,
+    required this.value,
+    required this.label,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(height: 4),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
           ),
           Text(
-            subtitle,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: AppColors.textMuted,
+                ),
           ),
         ],
       ),

@@ -1,16 +1,66 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:genericos_app/features/reserve/domain/entities/gamification.dart';
+import 'package:genericos_app/core/services/storage_service.dart';
 
-/// Provider principal para el perfil de gamificación
+/// Provider principal para el perfil de gamificación con persistencia
 final gamificationProvider =
     StateNotifierProvider<GamificationNotifier, GamificationProfile>((ref) {
-  return GamificationNotifier();
+  final storage = ref.watch(storageServiceProvider);
+  return GamificationNotifier(storage);
 });
 
-/// Notifier que maneja el estado del perfil de gamificación
+/// Notifier que maneja el estado del perfil de gamificación con persistencia
 class GamificationNotifier extends StateNotifier<GamificationProfile> {
-  GamificationNotifier()
-      : super(const GamificationProfile(usuarioId: 'user_001'));
+  final StorageService _storage;
+
+  GamificationNotifier(this._storage)
+      : super(const GamificationProfile(usuarioId: 'user_001')) {
+    _loadFromStorage();
+  }
+
+  /// Carga el perfil desde el almacenamiento local
+  void _loadFromStorage() {
+    final savedProfile = _storage.getGamificationProfile();
+    if (savedProfile != null) {
+      state = _profileFromJson(savedProfile);
+    }
+  }
+
+  /// Persiste el perfil actual
+  Future<void> _persist() async {
+    await _storage.saveGamificationProfile(_profileToJson(state));
+  }
+
+  /// Convierte el perfil a JSON para persistencia
+  Map<String, dynamic> _profileToJson(GamificationProfile profile) {
+    return {
+      'usuarioId': profile.usuarioId,
+      'puntosTotal': profile.puntosTotal,
+      'puntosEsteMes': profile.puntosEsteMes,
+      'badgesDesbloqueados':
+          profile.badgesDesbloqueados.map((b) => b.index).toList(),
+      'validacionesRealizadas': profile.validacionesRealizadas,
+      'reportesEnviados': profile.reportesEnviados,
+      'impactoPersonas': profile.impactoPersonas,
+      'nivel': profile.nivel.index,
+    };
+  }
+
+  /// Crea un perfil desde JSON
+  GamificationProfile _profileFromJson(Map<String, dynamic> json) {
+    return GamificationProfile(
+      usuarioId: json['usuarioId'] as String,
+      puntosTotal: json['puntosTotal'] as int,
+      puntosEsteMes: json['puntosEsteMes'] as int,
+      badgesDesbloqueados: (json['badgesDesbloqueados'] as List)
+          .map((i) => Badge.values[i as int])
+          .toList(),
+      validacionesRealizadas: json['validacionesRealizadas'] as int,
+      reportesEnviados: json['reportesEnviados'] as int,
+      impactoPersonas: json['impactoPersonas'] as int,
+      nivel: NivelUsuario.values[json['nivel'] as int],
+    );
+  }
 
   /// Agrega puntos por una validación realizada
   void agregarValidacion({
@@ -28,11 +78,13 @@ class GamificationNotifier extends StateNotifier<GamificationProfile> {
     nuevoProfile = nuevoProfile.agregarPuntos(puntos);
 
     state = nuevoProfile;
+    _persist();
   }
 
   /// Agrega puntos directamente
   void agregarPuntos(int puntos) {
     state = state.agregarPuntos(puntos);
+    _persist();
   }
 
   /// Intenta desbloquear un badge si cumple requisitos
@@ -63,6 +115,7 @@ class GamificationNotifier extends StateNotifier<GamificationProfile> {
 
     if (cumpleRequisitos) {
       state = state.desbloquearBadge(badge);
+      _persist();
       return true;
     }
 
@@ -82,11 +135,13 @@ class GamificationNotifier extends StateNotifier<GamificationProfile> {
   /// Resetea puntos del mes (para llamar al inicio de cada mes)
   void resetearPuntosMensuales() {
     state = state.copyWith(puntosEsteMes: 0);
+    _persist();
   }
 
   /// Carga perfil desde storage/API (para persistencia)
   void cargarPerfil(GamificationProfile perfil) {
     state = perfil;
+    _persist();
   }
 }
 
