@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/colors.dart';
 
-/// Tema de la aplicación - Healthcare Trust
-/// UI limpia, profesional, accesible
+/// Tema de la aplicación - Medical Healthcare Modern
+/// UI moderna, atractiva y profesional para medicina
 class AppTheme {
   AppTheme._();
 
-  // Light Theme
+  // Light Theme - Modern Medical Design
   static ThemeData get light {
     return ThemeData(
       useMaterial3: true,
@@ -23,6 +23,9 @@ class AppTheme {
       chipTheme: _chipTheme,
       scaffoldBackgroundColor: AppColors.background,
       dividerColor: AppColors.border,
+      bottomNavigationBarTheme: _bottomNavBarTheme,
+      floatingActionButtonTheme: _floatingActionButtonTheme,
+      listTileTheme: _listTileTheme,
     );
   }
 
@@ -41,21 +44,21 @@ class AppTheme {
   static const ColorScheme _lightColorScheme = ColorScheme(
     brightness: Brightness.light,
     primary: AppColors.primary,
-    onPrimary: Colors.white,
+    onPrimary: AppColors.textOnPrimary,
     primaryContainer: AppColors.primaryLight,
     onPrimaryContainer: AppColors.primaryDark,
-    secondary: AppColors.success,
-    onSecondary: Colors.white,
-    secondaryContainer: AppColors.successLight,
-    onSecondaryContainer: AppColors.successDark,
-    tertiary: AppColors.warning,
-    onTertiary: Colors.black,
-    tertiaryContainer: AppColors.warningLight,
-    onTertiaryContainer: AppColors.warningDark,
-    error: AppColors.error,
-    onError: Colors.white,
-    errorContainer: AppColors.errorLight,
-    onErrorContainer: AppColors.errorDark,
+    secondary: AppColors.secondary,
+    onSecondary: AppColors.textOnSecondary,
+    secondaryContainer: AppColors.secondaryLight,
+    onSecondaryContainer: AppColors.secondaryDark,
+    tertiary: AppColors.statusPending,
+    onTertiary: AppColors.textPrimary,
+    tertiaryContainer: AppColors.statusPendingLight,
+    onTertiaryContainer: AppColors.statusPendingDark,
+    error: AppColors.statusCritical,
+    onError: AppColors.textOnPrimary,
+    errorContainer: AppColors.statusCriticalLight,
+    onErrorContainer: AppColors.statusCriticalDark,
     surface: AppColors.surface,
     onSurface: AppColors.textPrimary,
     surfaceContainerHighest: AppColors.surfaceVariant,
@@ -177,73 +180,77 @@ class AppTheme {
     );
   }
 
-  // AppBar Theme
+  // AppBar Theme - Modern medical app bar
   static AppBarTheme get _appBarTheme {
     return AppBarTheme(
       elevation: 0,
-      scrolledUnderElevation: 1,
+      scrolledUnderElevation: 2,
       centerTitle: true,
       backgroundColor: AppColors.surface,
       foregroundColor: AppColors.textPrimary,
       surfaceTintColor: Colors.transparent,
+      shadowColor: AppColors.shadowSmall,
       titleTextStyle: GoogleFonts.inter(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
         color: AppColors.textPrimary,
+        letterSpacing: -0.5,
       ),
+      toolbarHeight: 64,
+      actionsIconTheme: IconThemeData(color: AppColors.primary, size: 24),
     );
   }
 
-  // Card Theme
+  // Card Theme - Modern medical cards with subtle shadows
   static CardThemeData get _cardTheme {
     return CardThemeData(
-      elevation: 0,
+      elevation: 2,
+      shadowColor: AppColors.shadowSmall,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.border, width: 1),
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide.none,
       ),
       color: AppColors.surface,
       surfaceTintColor: Colors.transparent,
-      margin: const EdgeInsets.symmetric(vertical: 8),
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
     );
   }
 
-  // Elevated Button Theme
+  // Elevated Button Theme - Modern medical buttons
   static ElevatedButtonThemeData get _elevatedButtonTheme {
     return ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        elevation: 0,
+        elevation: 2,
+        shadowColor: AppColors.primary.withValues(alpha: 0.3),
         backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.textOnPrimary,
         disabledBackgroundColor: AppColors.textDisabled,
         disabledForegroundColor: Colors.white70,
         minimumSize: const Size(double.infinity, 56),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: GoogleFonts.inter(
           fontSize: 16,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.3,
         ),
       ),
     );
   }
 
-  // Outlined Button Theme
+  // Outlined Button Theme - Modern outline buttons
   static OutlinedButtonThemeData get _outlinedButtonTheme {
     return OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primary,
         minimumSize: const Size(double.infinity, 56),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        side: const BorderSide(color: AppColors.primary, width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        side: const BorderSide(color: AppColors.primary, width: 2),
         textStyle: GoogleFonts.inter(
           fontSize: 16,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.3,
         ),
       ),
     );
@@ -255,10 +262,7 @@ class AppTheme {
       style: TextButton.styleFrom(
         foregroundColor: AppColors.primary,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        textStyle: GoogleFonts.inter(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
+        textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -283,16 +287,13 @@ class AppTheme {
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error, width: 1),
+        borderSide: const BorderSide(color: AppColors.statusCritical, width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error, width: 2),
+        borderSide: const BorderSide(color: AppColors.statusCritical, width: 2),
       ),
-      hintStyle: GoogleFonts.inter(
-        fontSize: 16,
-        color: AppColors.textMuted,
-      ),
+      hintStyle: GoogleFonts.inter(fontSize: 16, color: AppColors.textMuted),
       labelStyle: GoogleFonts.inter(
         fontSize: 14,
         color: AppColors.textSecondary,
@@ -306,7 +307,7 @@ class AppTheme {
       backgroundColor: AppColors.surfaceVariant,
       disabledColor: AppColors.borderLight,
       selectedColor: AppColors.primaryLight,
-      secondarySelectedColor: AppColors.successLight,
+      secondarySelectedColor: AppColors.secondaryLight,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       labelStyle: GoogleFonts.inter(
         fontSize: 12,
@@ -316,12 +317,49 @@ class AppTheme {
       secondaryLabelStyle: GoogleFonts.inter(
         fontSize: 12,
         fontWeight: FontWeight.w600,
-        color: AppColors.success,
+        color: AppColors.secondary,
       ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       side: BorderSide.none,
+    );
+  }
+
+  // Bottom Navigation Bar Theme
+  static BottomNavigationBarThemeData get _bottomNavBarTheme {
+    return BottomNavigationBarThemeData(
+      backgroundColor: AppColors.surface,
+      selectedItemColor: AppColors.primary,
+      unselectedItemColor: AppColors.textMuted,
+      selectedLabelStyle: GoogleFonts.inter(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+      ),
+      unselectedLabelStyle: GoogleFonts.inter(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+      ),
+      type: BottomNavigationBarType.fixed,
+      elevation: 8,
+    );
+  }
+
+  // Floating Action Button Theme
+  static FloatingActionButtonThemeData get _floatingActionButtonTheme {
+    return FloatingActionButtonThemeData(
+      backgroundColor: AppColors.primary,
+      foregroundColor: AppColors.textOnPrimary,
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    );
+  }
+
+  // List Tile Theme
+  static ListTileThemeData get _listTileTheme {
+    return ListTileThemeData(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      tileColor: AppColors.surface,
+      selectedTileColor: AppColors.primaryLight,
     );
   }
 }

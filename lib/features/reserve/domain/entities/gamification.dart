@@ -107,20 +107,12 @@ class GamificationProfile {
   /// Desbloquea un badge
   GamificationProfile desbloquearBadge(Badge badge) {
     if (badgesDesbloqueados.contains(badge)) return this;
-    return copyWith(
-      badgesDesbloqueados: [...badgesDesbloqueados, badge],
-    );
+    return copyWith(badgesDesbloqueados: [...badgesDesbloqueados, badge]);
   }
 }
 
 /// Niveles de usuario
-enum NivelUsuario {
-  novato,
-  contribuidor,
-  experto,
-  guardian,
-  leyenda,
-}
+enum NivelUsuario { novato, contribuidor, experto, guardian, leyenda }
 
 extension NivelUsuarioX on NivelUsuario {
   String get nombre {
@@ -204,6 +196,22 @@ extension BadgeX on Badge {
         return 'Defensor de la Comunidad';
       case Badge.cazadorPrecios:
         return 'Cazador de Precios';
+      case Badge.influencer:
+        return 'Influencer';
+    }
+  }
+
+  /// Nombre corto para mostrar en tarjetas compactas
+  String get nombreCorto {
+    switch (this) {
+      case Badge.verificador:
+        return 'Verificado';
+      case Badge.experto:
+        return 'Experto';
+      case Badge.defensorComunidad:
+        return 'Defensor';
+      case Badge.cazadorPrecios:
+        return 'Cazador';
       case Badge.influencer:
         return 'Influencer';
     }

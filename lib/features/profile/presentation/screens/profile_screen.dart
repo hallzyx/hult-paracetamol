@@ -20,45 +20,33 @@ class ProfileScreen extends ConsumerWidget {
       body: CustomScrollView(
         slivers: [
           // Header con perfil
-          SliverToBoxAdapter(
-            child: _buildProfileHeader(context, gamification),
-          ),
+          SliverToBoxAdapter(child: _buildProfileHeader(context, gamification)),
           // Progreso de nivel
-          SliverToBoxAdapter(
-            child: _buildLevelProgress(context, gamification),
-          ),
+          SliverToBoxAdapter(child: _buildLevelProgress(context, gamification)),
           // Badges
-          SliverToBoxAdapter(
-            child: _buildBadgesSection(context, gamification),
-          ),
+          SliverToBoxAdapter(child: _buildBadgesSection(context, gamification)),
           // Estadísticas
-          SliverToBoxAdapter(
-            child: _buildStatsSection(context, gamification),
-          ),
+          SliverToBoxAdapter(child: _buildStatsSection(context, gamification)),
           // Ranking mensual
           SliverToBoxAdapter(
             child: _buildRankingSection(context, rankingAsync),
           ),
           // Opciones
-          SliverToBoxAdapter(
-            child: _buildOptionsSection(context),
-          ),
+          SliverToBoxAdapter(child: _buildOptionsSection(context)),
           // Espaciado final
-          const SliverToBoxAdapter(
-            child: SizedBox(height: 100),
-          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 100)),
         ],
       ),
     );
   }
 
   Widget _buildProfileHeader(
-      BuildContext context, GamificationProfile gamification) {
+    BuildContext context,
+    GamificationProfile gamification,
+  ) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 60, 20, 24),
-      decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
-      ),
+      decoration: BoxDecoration(gradient: AppColors.primaryGradient),
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -137,7 +125,9 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _buildLevelProgress(
-      BuildContext context, GamificationProfile gamification) {
+    BuildContext context,
+    GamificationProfile gamification,
+  ) {
     final progreso = gamification.progresoNivel;
     final siguienteNivel = gamification.nivel.puntosParaSiguiente;
 
@@ -164,9 +154,9 @@ class ProfileScreen extends ConsumerWidget {
                   Text(
                     '${gamification.puntosTotal}/$siguienteNivel pts',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
               ],
             ),
@@ -178,25 +168,26 @@ class ProfileScreen extends ConsumerWidget {
                 value: progreso,
                 minHeight: 12,
                 backgroundColor: AppColors.surfaceVariant,
-                valueColor:
-                    const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                  AppColors.primary,
+                ),
               ),
             ),
             const SizedBox(height: 8),
             if (siguienteNivel != null)
               Text(
                 'Te faltan ${siguienteNivel - gamification.puntosTotal} puntos para subir de nivel',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textMuted,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
               )
             else
               Text(
                 '¡Felicidades! Has alcanzado el nivel máximo',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.success,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  color: AppColors.success,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
           ],
         ),
@@ -205,7 +196,9 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _buildBadgesSection(
-      BuildContext context, GamificationProfile gamification) {
+    BuildContext context,
+    GamificationProfile gamification,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -216,15 +209,15 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               Text(
                 'Mis Badges',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
               Text(
                 '${gamification.badgesDesbloqueados.length}/${Badge.values.length}',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textMuted,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
               ),
             ],
           ),
@@ -236,11 +229,13 @@ class ProfileScreen extends ConsumerWidget {
               itemCount: Badge.values.length,
               itemBuilder: (context, index) {
                 final badge = Badge.values[index];
-                final isUnlocked =
-                    gamification.badgesDesbloqueados.contains(badge);
+                final isUnlocked = gamification.badgesDesbloqueados.contains(
+                  badge,
+                );
                 return Padding(
                   padding: EdgeInsets.only(
-                      right: index < Badge.values.length - 1 ? 12 : 0),
+                    right: index < Badge.values.length - 1 ? 12 : 0,
+                  ),
                   child: _BadgeCard(badge: badge, isUnlocked: isUnlocked),
                 );
               },
@@ -252,7 +247,9 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _buildStatsSection(
-      BuildContext context, GamificationProfile gamification) {
+    BuildContext context,
+    GamificationProfile gamification,
+  ) {
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -260,9 +257,9 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           Text(
             'Mis Estadísticas',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
           Container(
@@ -310,7 +307,9 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _buildRankingSection(
-      BuildContext context, AsyncValue<List<RankingEntry>> rankingAsync) {
+    BuildContext context,
+    AsyncValue<List<RankingEntry>> rankingAsync,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -321,9 +320,9 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               Text(
                 'Ranking Mensual',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -333,8 +332,11 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 child: const Row(
                   children: [
-                    Icon(Icons.emoji_events,
-                        size: 14, color: AppColors.warning),
+                    Icon(
+                      Icons.emoji_events,
+                      size: 14,
+                      color: AppColors.warning,
+                    ),
                     SizedBox(width: 4),
                     Text(
                       'Top 10',
@@ -393,9 +395,9 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           Text(
             'Configuración',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
           Container(
@@ -439,7 +441,7 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// Card de badge
+/// Card de badge - Diseño moderno médico
 class _BadgeCard extends StatelessWidget {
   final Badge badge;
   final bool isUnlocked;
@@ -449,38 +451,89 @@ class _BadgeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 80,
-      padding: const EdgeInsets.all(12),
+      width: 85,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       decoration: BoxDecoration(
-        color: isUnlocked ? AppColors.successLight : AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(12),
+        gradient: isUnlocked
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFE8F5E9), Color(0xFFC8E6C9)],
+              )
+            : null,
+        color: isUnlocked ? null : AppColors.surfaceVariant,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isUnlocked ? AppColors.success : AppColors.border,
+          color: isUnlocked ? AppColors.secondary : AppColors.borderLight,
+          width: isUnlocked ? 2 : 1,
         ),
+        boxShadow: isUnlocked
+            ? [
+                BoxShadow(
+                  color: AppColors.secondary.withValues(alpha: 0.2),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            badge.icono,
-            style: TextStyle(
-              fontSize: 28,
-              color: isUnlocked
-                  ? null
-                  : AppColors.textMuted.withValues(alpha: 0.5),
+          // Icono con fondo circular
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              gradient: isUnlocked
+                  ? const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                    )
+                  : null,
+              color: isUnlocked ? null : AppColors.borderLight,
+              shape: BoxShape.circle,
+              boxShadow: isUnlocked
+                  ? [
+                      BoxShadow(
+                        color: AppColors.secondary.withValues(alpha: 0.3),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Center(
+              child: Text(
+                badge.icono,
+                style: TextStyle(
+                  fontSize: 22,
+                  color: isUnlocked
+                      ? Colors.white
+                      : AppColors.textMuted.withValues(alpha: 0.5),
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            badge.nombre,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color:
-                      isUnlocked ? AppColors.successDark : AppColors.textMuted,
-                  fontWeight: isUnlocked ? FontWeight.w600 : FontWeight.w400,
-                ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          const SizedBox(height: 8),
+          // Nombre del badge
+          Flexible(
+            child: Text(
+              badge.nombreCorto,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: isUnlocked
+                    ? AppColors.secondaryDark
+                    : AppColors.textMuted,
+                fontWeight: isUnlocked ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 10,
+                height: 1.2,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),
@@ -517,17 +570,14 @@ class _StatRow extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
+          child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
         ),
         Text(
           value,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: color,
-              ),
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
         ),
       ],
     );
@@ -579,9 +629,9 @@ class _RankingRow extends StatelessWidget {
                 ),
                 Text(
                   entry.nivel.nombre,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textMuted,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -590,9 +640,9 @@ class _RankingRow extends StatelessWidget {
           Text(
             '${entry.puntos} pts',
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -638,21 +688,21 @@ class _OptionRow extends StatelessWidget {
             Icon(icon, color: AppColors.textSecondary, size: 24),
             const SizedBox(width: 16),
             Expanded(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
+              child: Text(label, style: Theme.of(context).textTheme.bodyLarge),
             ),
             if (trailing != null)
               Text(
                 trailing!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textMuted,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
               ),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_right,
-                color: AppColors.textMuted, size: 20),
+            const Icon(
+              Icons.chevron_right,
+              color: AppColors.textMuted,
+              size: 20,
+            ),
           ],
         ),
       ),
