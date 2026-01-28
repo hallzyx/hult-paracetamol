@@ -1,0 +1,60 @@
+name: genericos_app
+description: "App de medicamentos genéricos bioequivalentes - Hult Prize"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI
+  cupertino_icons: ^1.0.8
+  google_fonts: ^6.2.1
+  flutter_svg: ^2.0.10+1
+  shimmer: ^3.0.0
+  
+  # State Management
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+  
+  # Navigation
+  go_router: ^14.8.1
+  
+  # Camera & Image
+  image_picker: ^1.1.2
+  camera: ^0.11.0+2
+  
+  # OCR (Google ML Kit)
+  google_mlkit_text_recognition: ^0.14.0
+  
+  # Storage
+  shared_preferences: ^2.3.5
+  sqflite: ^2.4.2
+  path_provider: ^2.1.5
+  
+  # Networking
+  dio: ^5.8.0+1
+  
+  # Utils
+  intl: ^0.20.2
+  connectivity_plus: ^6.1.4
+  url_launcher: ^6.3.1
+  geolocator: ^13.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  build_runner: ^2.4.15
+  riverpod_generator: ^2.6.5
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/
+    - assets/icons/
